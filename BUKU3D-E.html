@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BUKU INTERAKTIF 3D: ANATOMI AUDIT SIKLUS PENJUALAN (PT BAROKAH)</title>
+    <style>
+        :root {
+            --paper-bg: #fdfbf7;
+            --paper-cover: #1e293b;
+            --paper-border: #e2e8f0;
+            --ink: #1e293b;
+            --ink-muted: #64748b;
+            --accent-blue: #2563eb;
+            --accent-gold: #d97706;
+            --accent-red: #dc2626;
+            --accent-green: #16a34a;
+            --sticky-bg: #fef08a;
+            --shadow-book: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        body.dark-mode {
+            --paper-bg: #0f172a;
+            --paper-cover: #020617;
+            --paper-border: #334155;
+            --ink: #f8fafc;
+            --ink-muted: #94a3b8;
+            --accent-blue: #60a5fa;
+            --sticky-bg: #854d0e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: #020617;
+            color: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.3s;
+        }
+
+        /* TOP TOOLBAR */
+        .toolbar {
+            width: 100%;
+            max-width: 1200px;
+            background: #1e293b;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .toolbar-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            background: #334155;
+            color: #cbd5e1;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background: #2563eb;
+            color: white;
+        }
+
+        .tools-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tool-btn {
+            background: #475569;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        /* 3D BOOK CONTAINER */
+        .book-stage {
+            width: 100%;
+            max-width: 1200px;
+            perspective: 2000px;
+            margin-bottom: 20px;
+        }
+
+        .book-wrapper {
+            width: 100%;
+            min-height: 680px;
+            background: var(--paper-cover);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: var(--shadow-book);
+            display: flex;
+            position: relative;
+        }
+
+        .book-spread {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            background: var(--paper-bg);
+            border-radius: 10px;
+            padding: 28px;
+            border: 1px solid var(--paper-border);
+            position: relative;
+            background-image: linear-gradient(90deg, rgba(0,0,0,0.03) 0%, transparent 5%, transparent 95%, rgba(0,0,0,0.03) 100%);
+        }
+
+        /* SPINE SHADOW */
+        .book-spread::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 20px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, rgba(0,0,0,0.15), rgba(0,0,0,0.02) 40%, rgba(0,0,0,0.02) 60%, rgba(0,0,0,0.15));
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* PAGES LAYOUT */
+        .page {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            overflow-y: auto;
+            max-height: 620px;
+            padding-right: 8px;
+        }
+
+        .page-header {
+            border-bottom: 2px solid var(--paper-border);
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+        }
+
+        .chapter-num {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--accent-blue);
+            letter-spacing: 1px;
+        }
+
+        .page-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--ink);
+        }
+
+        .theory-text {
+            font-size: 0.92rem;
+            line-height: 1.6;
+            color: var(--ink);
+        }
+
+        .formula-box {
+            background: rgba(37, 99, 235, 0.08);
+            border-left: 4px solid var(--accent-blue);
+            padding: 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            margin: 10px 0;
+        }
+
+        /* STICKY NOTE MARGIN */
+        .sticky-note {
+            background: var(--sticky-bg);
+            color: #1e293b;
+            padding: 12px 16px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            transform: rotate(-1.5deg);
+            box-shadow: 2px 4px 8px rgba(0,0,0,0.15);
+            margin-top: 10px;
+            border-left: 4px solid var(--accent-gold);
+        }
+
+        /* RIGHT PAGE: INTERACTIVE LAB & 3D POP-UP */
+        .lab-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--paper-border);
+            border-radius: 10px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .popup-model-3d {
+            height: 180px;
+            background: #0f172a;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--paper-border);
+        }
+
+        /* FLAP REVEAL MECHANIC (PREDICT THEN REVEAL) */
+        .flap-container {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px dashed var(--accent-gold);
+            border-radius: 8px;
+            padding: 14px;
+            margin-top: 10px;
+        }
+
+        .flap-btn {
+            background: var(--accent-gold);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .flap-content {
+            display: none;
+            padding-top: 12px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: var(--ink);
+        }
+
+        .flap-content.open {
+            display: block;
+        }
+
+        /* CONTROLS & SLIDERS */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .control-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent-blue);
+        }
+
+        /* PAGE FOOTER NAVIGATION */
+        .page-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 1px solid var(--paper-border);
+            font-size: 0.8rem;
+            color: var(--ink-muted);
+        }
+
+        .nav-btn {
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* TEACHER MODE FULLSCREEN OVERLAY */
+        .teacher-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(2, 6, 23, 0.95);
+            z-index: 100;
+            padding: 40px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .teacher-modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            width: 90%;
+            max-width: 900px;
+            background: #0f172a;
+            border: 2px solid #38bdf8;
+            border-radius: 12px;
+            padding: 24px;
+            color: white;
+        }
+
+        /* CHAPTER PANELS DISPLAY TOGGLE */
+        .chapter-panel {
+            display: none;
+        }
+
+        .chapter-panel.active {
+            display: grid;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP TOOLBAR -->
+    <div class="toolbar">
+        <div class="toolbar-title">
+            <span>📖 BUKU INTERAKTIF: AUDIT SIKLUS PENJUALAN</span>
+        </div>
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="goChapter(1)">Bab 1: Fenomena</button>
+            <button class="tab-btn" onclick="goChapter(2)">Bab 2: TOC & Kredit</button>
+            <button class="tab-btn" onclick="goChapter(3)">Bab 3: STOT & Cut-off</button>
+            <button class="tab-btn" onclick="goChapter(4)">Bab 4: Materialitas</button>
+            <button class="tab-btn" onclick="goChapter(5)">Bab 5: Tantangan</button>
+        </div>
+        <div class="tools-group">
+            <button class="tool-btn" onclick="toggleAudio()" id="audio-btn">🔊 Suara: On</button>
+            <button class="tool-btn" onclick="toggleTeacherMode()">👨‍🏫 Mode Pengajar</button>
+            <button class="tool-btn" onclick="toggleDarkMode()">🌙 Tema</button>
+        </div>
+    </div>
+
+    <!-- 3D BOOK STAGE -->
+    <div class="book-stage">
+        <div class="book-wrapper">
+
+            <!-- ================= BAB 1: FENOMENA OVERSTATEMENT ================= -->
+            <div class="book-spread chapter-panel active" id="chap-1">
+                <div class="page">
+                    <div class="page-header">
+                        <div class="chapter-num">BAB 1 • ARENS CH. 14 / ISA 240</div>
+                        <div class="page-title">Misteri Overstatement Penjualan PT Barokah</div>
+                    </div>
+                    <p class="theory-text">
+                        Siklus penjualan dan penagihan bertujuan mengalihkan kepemilikan barang/jasa menjadi piutang dan kas. Dalam audit PT Barokah per 31 Desember 2024, Manajemen mencatat Penjualan Unaudited sebesar <strong>Rp 30.000.000.000</strong> dan Piutang Dagang sebesar <strong>Rp 4.005.000.000</strong>.
+                    </p>
+                    <div class="formula-box">
+                        Rasio Perputaran Piutang = Penjualan Kredit / Rata-rata Piutang
+                    </div>
+                    <div class="sticky-note">
+                        📌 <strong>Aturan Auditor (SA 240):</strong> Pendapatan diasumsikan memiliki risiko kecurangan bawaan (fraud risk) tinggi. Selalu lakukan analisis komparatif atas tren penjualan akhir tahun!
+                    </div>
+                    <div class="page-footer">
+                        <span>Halaman 1 dari 10</span>
+                    </div>
+                </div>
+
+                <div class="page">
+                    <div class="page-header">
+                        <div class="chapter-num">LAB INTERAKTIF 1</div>
+                        <div class="page-title">Simulator Evaluasi Penjualan</div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="popup-model-3d">
+                            <svg width="200" height="120" viewBox="0 0 200 120">
+                                <rect x="20" y="80" width="40" height="30" fill="#2563eb" />
+                                <rect x="80" y="40" width="40" height="70" fill="#dc2626" />
+                                <rect x="140" y="60" width="40" height="50" fill="#16a34a" />
+                                <text x="40" y="75" fill="white" font-size="10" text-anchor="middle">Audited</text>
+                                <text x="100" y="35" fill="white" font-size="10" text-anchor="middle">Unaudited</text>
+                                <text x="160" y="55" fill="white" font-size="10" text-anchor="middle">Target</text>
+                            </svg>
+                        </div>
+                        <div class="control-group">
+                            <div class="control-label">
+                                <span>Estimasi Total Salah Saji Terdeteksi:</span>
+                                <span id="c1-err-val" style="color:var(--accent-red); font-weight:bold;">Rp 1,253 Miliar</span>
+                            </div>
+                            <input type="range" min="0" max="2000000000" step="100000000" value="1253000000" oninput="updateLab1(this.value)">
+                        </div>
+                        <div class="formula-box" id="c1-result">
+                            Penjualan Audited: Rp 28.747.000.000
+                        </div>
+                    </div>
+
+                    <!-- PREDICT THEN REVEAL -->
+                    <div class="flap-container">
+                        <button class="flap-btn" onclick="toggleFlap('f1')">
+                            <span>❓ PREDIKSI: Apakah faktur 31 Des sah diakui jika barang dikirim 2 Jan?</span>
+                            <span>▼ Buka Flap</span>
+                        </button>
+                        <div class="flap-content" id="f1">
+                            <strong>JAWABAN: TIDAK SAH! (Salah Saji Pisah Batas)</strong><br>
+                            <em>Dekonstruksi Miskonsepsi:</em> Pengakuan pendapatan (PSAK 72) didasarkan pada pengalihan pengendalian (control) atas barang melalui Surat Jalan, BUKAN semata-mata tanggal penerbitan faktur!
+                        </div>
+                    </div>
+
+                    <div class="page-footer">
+                        <span>Halaman 2 dari 10</span>
+                        <button class="nav-btn" onclick="goChapter(2)">Bab Selanjutnya ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= BAB 2: TOC & OTORISASI KREDIT ================= -->
+            <div class="book-spread chapter-panel" id="chap-2">
+                <div class="page">
+                    <div class="page-header">
+                        <div class="chapter-num">BAB 2 • ARENS CH. 14 / COSO IC</div>
+                        <div class="page-title">Pengujian Pengendalian Internal (TOC)</div>
+                    </div>
+                    <p class="theory-text">
+                        Arens membagi siklus penjualan ke dalam 8 fungsi bisnis utama. Pengujian Pengendalian (TOC) menguji efektivitas fungsi otorisasi kredit dan pemisahan tugas untuk mencegah piutang macet dan penjualan fiktif.
+                    </p>
+                    <div class="formula-box">
+                        Assessed CR Low → Penetapan Pengujian Substantif Minimal
+                    </div>
+                    <div class="sticky-note">
+                        📌 <strong>Kasus PT Makmur:</strong> Transaksi penjualan Rp 400 Juta dicatat tanpa adanya Sales Order dan persetujuan otorisasi batas kredit!
+                    </div>
+                    <div class="page-footer">
+                        <button class="nav-btn" onclick="goChapter(1)">◀ Bab Sebelumnya</button>
+                        <span>Halaman 3 dari 10</span>
+                    </div>
+                </div>
+
+                <div class="page">
+                    <div class="page-header">
+                        <div class="chapter-num">LAB INTERAKTIF 2</div>
+                        <div class="page-title">Simulator Gerbang Otorisasi Kredit</div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="control-group">
+                            <label class="control-label">
+                                <span>Status Otorisasi Kredit PT Makmur (Rp 400 Juta):</span>
+                            </label>
+                            <select id="c2-select" onchange="updateLab2(this.value)" style="padding:8px; border-radius:6px; background:#1e293b; color:white; border:1px solid #334155;">
+                                <option value="NO">❌ Tanpa Otorisasi (Pelanggaran TOC)</option>
+                                <option value="YES">✅ Otorisasi Kredit Disetujui</option>
+                            </select>
+                        </div>
+                        <div class="formula-box" id="c2-result" style="border-left-color: var(--accent-red);">
+                            Sinyal Audit: PELANGGARAN ASERSI KETERJADIAN (AJE 4 Wajib)
+                        </div>
+                    </div>
+
+                    <div class="flap-container">
+                        <button class="flap-btn" onclick="toggleFlap('f2')">
+                            <span>❓ PREDIKSI: Apakah Penjualan Tanpa Otorisasi Cukup Dikoreksi Harga?</span>
+                            <span>▼ Buka Flap</span>
+                        </button>
+                        <div class="flap-content" id="f2">
+                            <strong>JAWABAN: TIDAK! Harus Dieliminasi Total (AJE 4).</strong><br>
+                            <em>Dekonstruksi Miskonsepsi:</em> Karena transaksi tidak memenuhi syarat otorisasi dan pengiriman sah, seluruh nilai Rp 400 Juta dibatalkan (Debet Penjualan / Kredit Piutang) untuk memulihkan asersi Occurrence.
+                        </div>
+                    </div>
+
+                    <div class="page-footer">
+                        <span>Halaman 4 dari 10</span>
+                        <button class="nav-btn" onclick="goChapter(3)">Bab Selanjutnya ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= BAB 3: STOT & PISAH BATAS ================= -->
+            <div class="book-spread chapter-panel" id="chap-3">
+                <div class="page">
+                    <div class="page-header">
+                        <div class="chapter-num">BAB 3 • ARENS CH. 14 / STOT</div>
+                        <div class="page-title">7 Tujuan Audit Transaksi & Cut-off</div>
+                    </div>
+                    <p class="theory-text">
+                        Pengujian Substantif Transaksi (STOT) menguji 7 tujuan audit: Keterjadian, Kelengkapan, Akurasi, Posting & Pengikhtisaran, Klasifikasi, Tanggal (Timing), dan Penyajian.
+                    </p>
+                    <div class="formula-box">
+                        Audit Cut-off: Memastikan transaksi dicatat pada periode yang benar.
+                    </div>
+                    <div class="sticky-note">
+                        📌 <strong>Temuan Audit:</strong> SJ No. 1203 & 1204 barangnya dikirim Januari 2025 tetapi dicatat sebagai Penjualan Desember 2024 (Penjualan Prematur).
+                    </div>
+                    <div class="page-footer">
+                        <button class="nav-btn" onclick="goChapter(2)">◀ Bab Sebelumnya</button>
+                        <span>Halaman 5 dari 10</span>
+                    </div>
+                </div>
+
+                <div class="page">
+                    <div class="page-header">
+                        <div class="chapter-num">LAB INTERAKTIF 3</div>
+                        <div class="page-title">Penguji Sensor Chrono Cut-off</div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="control-group">
+                            <span class="control-label">Pilih Kasus Surat Jalan / Syarat Pengiriman:</span>
+                            <button class="tab-btn" onclick="testCutoff('SJ1202')">SJ 1202 (Unbilled Dec)</button>
+                            <button class="tab-btn" onclick="testCutoff('SJ1203')">SJ 1203 (Premature Jan)</button>
+                            <button class="tab-btn" onclick="testCutoff('FOB')">PT Jihad (FOB Destination)</button>
+                        </div>
+                        <div class="formula-box" id="c3-result">
+                            Klik salah satu tombol kasus di atas untuk menguji dampak AJE.
+                        </div>
+                    </div>
+
+                    <div class="flap-container">
+                        <button class="flap-btn" onclick="toggleFlap('f3')">
+                            <span>❓ PREDIKSI: Kapankah Penjualan FOB Destination Diakui?</span>
+                            <span>▼ Buka Flap</span>
+                        </button>
+                        <div class="flap-content" id="f3">
+                            <strong>JAWABAN: Ketika Barang Tiba di Pembeli!</strong><br>
+                            <em>Dekonstruksi Miskonsepsi:</em> Pada FOB Destination, risiko belum berpindah saat barang keluar gudang. Penjualan PT Jihad Rp 350 Juta wajib dieliminasi via AJE 9 karena barang baru tiba Januari 2025.
+                        </div>
+                    </div>
+
+                    <div class="page-footer">
+                        <span>Halaman 6 dari 10</span>
+                        <button class="nav-btn" onclick="goChapter(4)">Bab Selanjutnya ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= BAB 4: MATERIALITAS & AJE MATRIX ================= -->
+            <div class="book-spread chapter-panel" id="chap-4">
+                <div class="page">
+                    <div class="page-header">
+                        <div class="chapter-num">BAB 4 • ISA 320 / SPAP</div>
+                        <div class="page-title">Ayakan Materialitas & Matriks AJE 1-12</div>
+                    </div>
+                    <p class="theory-text">
+                        Auditor menetapkan Planning Materiality (PM) sebesar <strong>Rp 150 Juta</strong> (5% EBT Rp 3 Miliar) dan Performance Materiality / Tolerable Error (TE) sebesar <strong>Rp 100 Juta</strong>.
+                    </p>
+                    <div class="formula-box">
+                        PM = Rp 150 Jt | TE = Rp 100 Jt | SUM (Trivial) = Rp 5 Jt
+                    </div>
+                    <div class="sticky-note">
+                        📌 <strong>Matriks Koreksi:</strong> 12 Proposed AJEs disusun untuk mengoreksi total salah saji Penjualan (Rp 1,253 Miliar) dan Piutang (Rp 1,8022 Miliar).
+                    </div>
+                    <div class="page-footer">
+                        <button class="nav-btn" onclick="goChapter(3)">◀ Bab Sebelumnya</button>
+                        <span>Halaman 7 dari 10</span>
+                    </div>
+                </div>
+
+                <div class="page">
+                    <div class="page-header">
+                        <div class="chapter-num">LAB INTERAKTIF 4</div>
+                        <div class="page-title">Evaluator Sisa Salah Saji Unadjusted</div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="control-group">
+                            <span class="control-label">Simulasi Posting Proposed AJE:</span>
+                            <button class="tab-btn" onclick="postAllAJE(true)">✅ Post Semua AJE (1-12)</button>
+                            <button class="tab-btn" onclick="postAllAJE(false)">❌ Tolak Semua AJE</button>
+                        </div>
+                        <div class="formula-box" id="c4-result">
+                            Sisa Salah Saji Unadjusted: Rp 0 (Lulus Ambang TE)
+                        </div>
+                    </div>
+
+                    <div class="flap-container">
+                        <button class="flap-btn" onclick="toggleFlap('f4')">
+                            <span>❓ PREDIKSI: Opini apa yang diterbitkan jika AJE ditolak?</span>
+                            <span>▼ Buka Flap</span>
+                        </button>
+                        <div class="flap-content" id="f4">
+                            <strong>JAWABAN: Opini Tidak Wajar (Adverse Opinion)!</strong><br>
+                            <em>Dekonstruksi Miskonsepsi:</em> Penolakan AJE mengakibatkan salah saji Penjualan dan Piutang tetap melampaui TE secara sangat material dan pervasif (12,5x melampaui TE Rp 100 Juta).
+                        </div>
+                    </div>
+
+                    <div class="page-footer">
+                        <span>Halaman 8 dari 10</span>
+                        <button class="nav-btn" onclick="goChapter(5)">Bab Selanjutnya ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= BAB 5: TANTANGAN AUDIT BOSS ================= -->
+            <div class="book-spread chapter-panel" id="chap-5">
+                <div class="page">
+                    <div class="page-header">
+                        <div class="chapter-num">BAB 5 • TANTANGAN AKHIR</div>
+                        <div class="page-title">Ringkasan Working Trial Balance</div>
+                    </div>
+                    <p class="theory-text">
+                        Berikut adalah hasil rekonsiliasi Working Trial Balance PT Barokah setelah memperhitungkan pembukuan Proposed AJE 1 s.d. 12:
+                    </p>
+                    <div class="formula-box">
+                        • Penjualan Audited: Rp 28.747.000.000<br>
+                        • Piutang Dagang Audited: Rp 2.202.800.000<br>
+                        • Kas / Bank Audited: Rp 1.990.000.000
+                    </div>
+                    <div class="sticky-note">
+                        🏆 <strong>Kesimpulan Audit:</strong> Manajemen menerima seluruh usulan AJE sehingga auditor menerbitkan Opini Tanpa Modifikasian (Unmodified Opinion).
+                    </div>
+                    <div class="page-footer">
+                        <button class="nav-btn" onclick="goChapter(4)">◀ Bab Sebelumnya</button>
+                        <span>Halaman 9 dari 10</span>
+                    </div>
+                </div>
+
+                <div class="page">
+                    <div class="page-header">
+                        <div class="chapter-num">MINI-GAME TANTANGAN AUDIT</div>
+                        <div class="page-title">Ujian Kuis Sertifikasi Audit</div>
+                    </div>
+                    <div class="lab-card" id="quiz-card">
+                        <div id="q1-box">
+                            <p style="font-size:0.88rem; font-weight:bold; margin-bottom:8px;">Soal 1: Manakah AJE yang mengoreksi billing ganda Faktur 1055?</p>
+                            <button class="tab-btn" onclick="answerQuiz(1, true)">AJE 1 (Penjualan / Piutang Rp 300 Jt)</button>
+                            <button class="tab-btn" onclick="answerQuiz(1, false)" style="margin-top:4px;">AJE 8 (Pelunasan Kas Rp 130 Jt)</button>
+                        </div>
+                        <div class="formula-box" id="quiz-score" style="display:none; text-align:center;">
+                            Skor Anda: <span id="score-val" style="font-size:1.4rem; font-weight:bold; color:var(--accent-green);">100/100</span><br>
+                            ⭐⭐⭐ PREDIKAT: AUDITOR SENIOR EXCELLENT!
+                        </div>
+                    </div>
+
+                    <div class="page-footer">
+                        <span>Halaman 10 dari 10</span>
+                        <button class="nav-btn" onclick="goChapter(1)">🔄 Ulangi Dari Bab 1</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TEACHER MODE FULLSCREEN MODAL -->
+    <div class="teacher-modal" id="teacher-modal">
+        <div class="modal-content">
+            <h2>👨‍🏫 MODE PENGAJAR (SMARTBOARD PRESENTATION)</h2>
+            <p style="margin-top:10px; color:#94a3b8;">Tampilan diperbesar untuk Presentasi / Proyektor:</p>
+            <div id="modal-display" style="margin-top:20px; padding:20px; background:#1e293b; border-radius:8px; font-size:1.2rem;">
+                Aparatus Audit Siklus Penjualan PT Barokah Active.
+            </div>
+            <button class="tool-btn" onclick="toggleTeacherMode()" style="margin-top:20px; background:#dc2626;">Tutup Mode Pengajar</button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT ENGINE -->
+    <script>
+        // WEB AUDIO API SOUND SYNTHESIZER
+        let audioCtx = null;
+        let isMuted = false;
+
+        function playPaperSound() {
+            if (isMuted) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                
+                const bufferSize = audioCtx.sampleRate * 0.12;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+                }
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+                
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 1000;
+                
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+                
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                noise.start();
+            } catch(e) {}
+        }
+
+        function toggleAudio() {
+            isMuted = !isMuted;
+            document.getElementById('audio-btn').innerText = isMuted ? '🔇 Suara: Off' : '🔊 Suara: On';
+        }
+
+        // CHAPTER NAVIGATION
+        function goChapter(num) {
+            playPaperSound();
+            document.querySelectorAll('.chapter-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(`chap-${num}`).classList.add('active');
+            document.querySelectorAll('.nav-tabs .tab-btn')[num-1].classList.add('active');
+        }
+
+        // FLAP MECHANIC
+        function toggleFlap(id) {
+            playPaperSound();
+            const content = document.getElementById(id);
+            content.classList.toggle('open');
+        }
+
+        // LAB 1 UPDATER
+        function updateLab1(val) {
+            const err = parseInt(val);
+            const audited = 30000000000 - err;
+            document.getElementById('c1-err-val').innerText = 'Rp ' + (err/1000000000).toFixed(3) + ' Miliar';
+            document.getElementById('c1-result').innerText = 'Penjualan Audited: Rp ' + audited.toLocaleString('id-ID');
+        }
+
+        // LAB 2 UPDATER
+        function updateLab2(val) {
+            const res = document.getElementById('c2-result');
+            if (val === 'NO') {
+                res.innerText = 'Sinyal Audit: PELANGGARAN ASERSI KETERJADIAN (AJE 4 Wajib Rp 400 Jt)';
+                res.style.borderLeftColor = 'var(--accent-red)';
+            } else {
+                res.innerText = 'Sinyal Audit: OTORISASI SAH (Pengendalian Internal Berfungsi)';
+                res.style.borderLeftColor = 'var(--accent-green)';
+            }
+        }
+
+        // LAB 3 UPDATER
+        function testCutoff(caseType) {
+            const res = document.getElementById('c3-result');
+            if (caseType === 'SJ1202') {
+                res.innerText = 'SJ 1202: Goods Delivered Dec 2024 Unbilled → AJE 5a/5b (+Penjualan Rp 12 Jt + PPN 11%)';
+            } else if (caseType === 'SJ1203') {
+                res.innerText = 'SJ 1203: Goods Delivered Jan 2025 Premature → AJE 6a/6b (-Penjualan Rp 20 Jt)';
+            } else {
+                res.innerText = 'PT Jihad: FOB Destination Barang Belum Tiba → AJE 9 (-Penjualan Rp 350 Jt)';
+            }
+        }
+
+        // LAB 4 UPDATER
+        function postAllAJE(posted) {
+            const res = document.getElementById('c4-result');
+            if (posted) {
+                res.innerText = 'Sisa Salah Saji Unadjusted: Rp 0 → OPINI TANPA MODIFIKASIAN (UNMODIFIED)';
+                res.style.color = 'var(--accent-green)';
+            } else {
+                res.innerText = 'Sisa Salah Saji Unadjusted: Rp 3.055.200.000 (> TE Rp 100 Jt) → OPINI ADVERSE';
+                res.style.color = 'var(--accent-red)';
+            }
+        }
+
+        // QUIZ MECHANIC
+        function answerQuiz(q, isCorrect) {
+            playPaperSound();
+            if (isCorrect) {
+                document.getElementById('q1-box').style.display = 'none';
+                document.getElementById('quiz-score').style.display = 'block';
+            } else {
+                alert('Jawaban kurang tepat, coba lagi!');
+            }
+        }
+
+        // TEACHER MODE & DARK MODE
+        function toggleTeacherMode() {
+            document.getElementById('teacher-modal').classList.toggle('active');
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+        }
+
+        // KEYBOARD ARROW NAVIGATION
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {
+                const activeTab = document.querySelector('.tab-btn.active');
+                const nextTab = activeTab.nextElementSibling;
+                if (nextTab && nextTab.classList.contains('tab-btn')) nextTab.click();
+            } else if (e.key === 'ArrowLeft') {
+                const activeTab = document.querySelector('.tab-btn.active');
+                const prevTab = activeTab.previousElementSibling;
+                if (prevTab && prevTab.classList.contains('tab-btn')) prevTab.click();
+            }
+        });
+    </script>
+</body>
+</html>
